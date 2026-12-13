@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight: #0c1017;
+  --color-panel: #141a24;
+  --color-panel-raised: #1c2431;
+  --color-branch: #fbbf24;
+  --color-branch-deep: #b45309;
+  --color-link: #a1500a;
+  --color-paper: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #111827;
+  --color-sub: #4b5563;
+  --color-muted: #6b7280;
+  --color-line: #e5e5e0;
+  --color-line-dark: #2a3342;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
+  body { font-feature-settings: "cv11", "ss01"; }
+  ::selection { background: rgb(251 191 36 / 0.35); }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; border-radius: 6px; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility mono { font-family: var(--font-mono); letter-spacing: -0.01em; }
+
+.grid > * { min-width: 0; }
+.ea-glow { background: radial-gradient(55% 60% at 75% 0%, rgb(245 158 11 / 0.28), transparent 70%), radial-gradient(40% 50% at 8% 25%, rgb(16 185 129 / 0.12), transparent 70%); }
+.ea-grid { background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px); background-size: 44px 44px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }

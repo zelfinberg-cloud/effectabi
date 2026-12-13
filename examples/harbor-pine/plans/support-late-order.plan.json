@@ -1,0 +1,53 @@
+{
+  "schema": "effectabi.plan.v1",
+  "id": "support-late-order",
+  "title": "Support agent: resolve late order HP-1042",
+  "agent": {
+    "id": "sample:support-agent",
+    "scopes": [
+      "crm:write",
+      "payments:refund",
+      "email:send"
+    ]
+  },
+  "context": {
+    "order": {
+      "id": "HP-1042",
+      "status": "late",
+      "total_cents": 12900
+    }
+  },
+  "steps": [
+    {
+      "effect": "crm.update_contact",
+      "input": {
+        "contact_id": "cus_sample_0193",
+        "fields": {
+          "preferred_channel": "email"
+        }
+      },
+      "note": "Record the customer's preference"
+    },
+    {
+      "effect": "payments.refund_charge",
+      "input": {
+        "charge_id": "ch_sample_7f3a",
+        "amount_cents": 3500,
+        "reason": "late_delivery"
+      },
+      "note": "Partial refund for the late delivery"
+    },
+    {
+      "effect": "messaging.send_email",
+      "input": {
+        "message_id": "msg_sample_1042",
+        "template": "refund_issued",
+        "to": [
+          "dana@customer.example"
+        ],
+        "recipient_count": 1
+      },
+      "note": "Tell the customer"
+    }
+  ]
+}

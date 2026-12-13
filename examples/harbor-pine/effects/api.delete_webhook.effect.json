@@ -1,0 +1,40 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "api.delete_webhook",
+  "title": "Delete a webhook",
+  "description": "Removes a webhook endpoint from the (simulated) partner API.",
+  "kind": "api",
+  "target": {
+    "system": "partner.sample",
+    "operation": "DELETE /webhooks/{id}"
+  },
+  "idempotency": {
+    "strategy": "key",
+    "key_template": "{input.webhook_id}"
+  },
+  "reversibility": {
+    "class": "compensatable",
+    "compensation": "api.create_webhook"
+  },
+  "preconditions": [],
+  "authorization": {
+    "scopes": [
+      "webhooks:write"
+    ],
+    "approval": "never"
+  },
+  "replay": {
+    "safe": true
+  },
+  "limits": {
+    "blast_radius": "single",
+    "max_per_minute": 5,
+    "caps": []
+  },
+  "evidence": {
+    "fields": [
+      "input.webhook_id"
+    ]
+  }
+}

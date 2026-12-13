@@ -1,0 +1,21 @@
+{
+  "name": "@effectabi/action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub Action: lint EffectABI side-effect contracts and fail PRs that add unsafe effects.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effectabi/core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

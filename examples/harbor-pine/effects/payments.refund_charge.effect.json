@@ -1,0 +1,91 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "payments.refund_charge",
+  "title": "Refund a card charge",
+  "description": "Refunds all or part of a captured card charge through the (simulated) payment processor.",
+  "kind": "payment",
+  "target": {
+    "system": "payments.sample",
+    "operation": "POST /v1/refunds"
+  },
+  "idempotency": {
+    "strategy": "key",
+    "key_template": "{input.charge_id}:{input.amount_cents}",
+    "ttl_seconds": 86400
+  },
+  "reversibility": {
+    "class": "irreversible"
+  },
+  "preconditions": [
+    {
+      "id": "order-state",
+      "description": "Order is delivered, late or lost",
+      "path": "context.order.status",
+      "op": "in",
+      "value": [
+        "delivered",
+        "late",
+        "lost"
+      ]
+    },
+    {
+      "id": "positive",
+      "description": "Refund amount is positive",
+      "path": "input.amount_cents",
+      "op": "gt",
+      "value": 0
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "payments:refund"
+    ],
+    "approval": "above_limit"
+  },
+  "replay": {
+    "safe": false,
+    "notes": "Safe only through the idempotency key."
+  },
+  "limits": {
+    "blast_radius": "single",
+    "max_per_minute": 10,
+    "caps": [
+      {
+        "path": "input.amount_cents",
+        "label": "Refund amount",
+        "unit": "cents",
+        "approve_above": 5000,
+        "max": 50000
+      }
+    ]
+  },
+  "evidence": {
+    "fields": [
+      "input.charge_id",
+      "input.amount_cents",
+      "input.reason",
+      "result.refund_id"
+    ]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "charge_id",
+      "amount_cents",
+      "reason"
+    ],
+    "properties": {
+      "charge_id": {
+        "type": "string"
+      },
+      "amount_cents": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "reason": {
+        "type": "string"
+      }
+    }
+  }
+}

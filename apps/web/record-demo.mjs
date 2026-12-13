@@ -1,0 +1,46 @@
+// Records the README demo video against a running production server (pnpm build && pnpm start on :3500, fresh database).
+// node record-demo.mjs  -> artifacts/.rec/*.webm + log.json; then convert with ffmpeg (see README).
+import { chromium } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+const base = process.env.EA_BASE ?? "http://localhost:3500";
+const dir = new URL("../../artifacts/.rec/", import.meta.url).pathname;
+mkdirSync(dir, { recursive: true });
+await fetch(base + "/registry"); // warm up + seed before recording
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, recordVideo: { dir, size: { width: 1280, height: 720 } } });
+const page = await ctx.newPage();
+const t0 = Date.now();
+const wait = (ms) => page.waitForTimeout(ms);
+const log = {};
+await page.goto(base + "/", { waitUntil: "networkidle" });
+await wait(300); log.contentStart = (Date.now() - t0) / 1000;
+await wait(3800);
+await page.getByTestId("cta-demo").click();
+await page.waitForURL(/simulator/); await page.getByTestId("step-row").first().waitFor(); await wait(2600);
+await page.getByTestId("plan-select").selectOption("billing-goodwill-batch");
+await page.locator('[data-testid="step-row"][data-decision="deny"]').first().waitFor(); await wait(3800);
+const editor = page.getByTestId("plan-editor");
+const text = await editor.inputValue();
+await editor.fill(text.replace('"amount_cents": 80000', '"amount_cents": 4000'));
+await page.locator('[data-testid="step-row"]').nth(1).and(page.locator('[data-decision="allow"]')).waitFor(); await wait(2800);
+await page.getByTestId("plan-select").selectOption("ops-cleanup"); await wait(3000);
+await page.goto(base + "/policy", { waitUntil: "networkidle" }); await wait(900);
+await page.getByTestId("irreversible-always").check({ force: true }); await wait(900);
+await page.getByTestId("save-policy").click(); await page.getByTestId("policy-msg").waitFor(); await wait(1200);
+await page.goto(base + "/simulator", { waitUntil: "networkidle" }); await page.getByTestId("step-row").first().waitFor(); await wait(2600);
+await page.goto(base + "/policy", { waitUntil: "networkidle" }); await page.getByTestId("reset-policy").click(); await page.getByTestId("policy-msg").waitFor(); await wait(400);
+await page.goto(base + "/registry/data.purge_tenant", { waitUntil: "networkidle" }); await wait(3000);
+await page.goto(base + "/evidence", { waitUntil: "networkidle" }); await wait(2800);
+await page.goto(base + "/verify", { waitUntil: "networkidle" }); await wait(500);
+await page.getByTestId("load-sample").click(); await wait(600);
+await page.getByTestId("verify").click();
+await page.locator('[data-testid="verify-result"][data-overall="VALID"]').waitFor(); await wait(1600);
+await page.getByTestId("tamper").click(); await wait(500);
+await page.getByTestId("verify").click();
+await page.locator('[data-testid="verify-result"][data-overall="INVALID"]').waitFor(); await wait(2600);
+log.total = (Date.now() - t0) / 1000;
+const vid = page.video();
+await ctx.close(); await browser.close();
+log.video = await vid.path();
+writeFileSync(dir + "log.json", JSON.stringify(log, null, 1));
+console.log(JSON.stringify(log, null, 1));

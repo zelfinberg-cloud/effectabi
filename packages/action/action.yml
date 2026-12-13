@@ -1,0 +1,29 @@
+name: "EffectABI contract lint"
+description: "Validate side-effect contracts (*.effect.json) and fail pull requests that add unsafe effects for AI agents."
+author: "Zelfinberg Studios"
+branding:
+  icon: "shield"
+  color: "orange"
+inputs:
+  paths:
+    description: "Comma or newline separated files/folders to scan for *.effect.json."
+    required: false
+    default: "."
+  strict:
+    description: "Also fail on warnings."
+    required: false
+    default: "false"
+  fail-on-errors:
+    description: "Fail the step when any contract has a lint error."
+    required: false
+    default: "true"
+outputs:
+  contracts:
+    description: "Number of contract files found."
+  errors:
+    description: "Number of lint errors."
+  warnings:
+    description: "Number of lint warnings."
+runs:
+  using: "node24"
+  main: "dist/index.js"

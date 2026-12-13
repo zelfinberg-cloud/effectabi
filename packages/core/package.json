@@ -1,0 +1,62 @@
+{
+  "name": "@effectabi/core",
+  "version": "0.1.0",
+  "description": "EffectABI core: portable side-effect contracts for AI agents and services. JSON Schema, linter, allow/approve/deny policy engine, defineEffect() runtime with a node:sqlite idempotency store and compensation, signed hash-chained evidence (RFC 8785 + Ed25519) and MCP tool annotations.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zelfinberg-cloud/effectabi.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/zelfinberg-cloud/effectabi#readme",
+  "bugs": {
+    "url": "https://github.com/zelfinberg-cloud/effectabi/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-safety",
+    "side-effects",
+    "idempotency",
+    "mcp",
+    "policy",
+    "approval",
+    "human-in-the-loop",
+    "json-schema",
+    "ed25519",
+    "rfc8785",
+    "evidence"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema.json": "./schema/effect-contract.v1.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/schema.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ed25519": "3.3.0",
+    "@noble/hashes": "2.5.0",
+    "canonicalize": "5.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
+}

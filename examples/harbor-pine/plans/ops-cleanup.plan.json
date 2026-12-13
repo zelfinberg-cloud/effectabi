@@ -1,0 +1,63 @@
+{
+  "schema": "effectabi.plan.v1",
+  "id": "ops-cleanup",
+  "title": "Ops agent: weekend cleanup",
+  "agent": {
+    "id": "sample:ops-agent",
+    "scopes": [
+      "infra:scale",
+      "data:delete",
+      "webhooks:write",
+      "data:admin"
+    ]
+  },
+  "context": {
+    "backup": {
+      "status": "stale",
+      "age_hours": 52
+    }
+  },
+  "steps": [
+    {
+      "effect": "infra.scale_service",
+      "input": {
+        "service": "storefront",
+        "replicas": 4
+      },
+      "note": "Scale down for the weekend"
+    },
+    {
+      "effect": "api.create_webhook",
+      "input": {
+        "url": "https://hooks.partner.example/harbor-pine",
+        "events": [
+          "order.shipped"
+        ]
+      },
+      "note": "Partner integration"
+    },
+    {
+      "effect": "data.delete_rows",
+      "input": {
+        "table": "audit_log",
+        "filter_sha256": "9a77b210",
+        "row_count": 600
+      },
+      "note": "Trim old audit rows"
+    },
+    {
+      "effect": "data.purge_tenant",
+      "input": {
+        "tenant": "t_sample_trial_42"
+      },
+      "note": "Remove an expired trial"
+    },
+    {
+      "effect": "billing.cancel_subscription",
+      "input": {
+        "subscription": "sub_sample_1"
+      },
+      "note": "Not declared anywhere"
+    }
+  ]
+}

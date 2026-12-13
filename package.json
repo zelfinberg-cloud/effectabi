@@ -1,0 +1,25 @@
+{
+  "name": "effectabi",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "typecheck": "pnpm -r typecheck",
+    "test:e2e": "pnpm --filter @effectabi/web test:e2e",
+    "dev": "pnpm --filter @effectabi/web dev",
+    "start": "pnpm --filter @effectabi/web start",
+    "audit:security": "pnpm audit --audit-level=low",
+    "demo:cli": "bash scripts/demo-cli.sh"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

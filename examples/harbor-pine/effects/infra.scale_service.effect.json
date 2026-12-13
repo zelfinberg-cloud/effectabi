@@ -1,0 +1,54 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "infra.scale_service",
+  "title": "Scale a service",
+  "description": "Sets the replica count of one (simulated) service deployment.",
+  "kind": "infra",
+  "target": {
+    "system": "cluster.sample",
+    "operation": "PATCH /deployments/{name}/scale"
+  },
+  "idempotency": {
+    "strategy": "natural"
+  },
+  "reversibility": {
+    "class": "reversible",
+    "window_seconds": 86400
+  },
+  "preconditions": [
+    {
+      "id": "min",
+      "description": "At least one replica stays up",
+      "path": "input.replicas",
+      "op": "gte",
+      "value": 1
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "infra:scale"
+    ],
+    "approval": "never"
+  },
+  "replay": {
+    "safe": true
+  },
+  "limits": {
+    "blast_radius": "tenant",
+    "caps": [
+      {
+        "path": "input.replicas",
+        "label": "Replicas",
+        "approve_above": 8,
+        "max": 20
+      }
+    ]
+  },
+  "evidence": {
+    "fields": [
+      "input.service",
+      "input.replicas"
+    ]
+  }
+}

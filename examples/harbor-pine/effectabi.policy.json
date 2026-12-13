@@ -1,0 +1,15 @@
+{
+  "schema": "effectabi.policy.v1",
+  "name": "harbor-pine-production",
+  "irreversible": "unless_bounded",
+  "require_idempotency": true,
+  "approval_blast_radius": [
+    "global"
+  ],
+  "approval_kinds": [],
+  "deny_effects": [
+    "data.purge_*"
+  ],
+  "deny_kinds": [],
+  "deny_lint_errors": true
+}

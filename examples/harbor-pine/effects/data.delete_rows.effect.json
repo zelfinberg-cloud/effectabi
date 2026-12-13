@@ -1,0 +1,57 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "data.delete_rows",
+  "title": "Delete rows",
+  "description": "Deletes rows matching a reviewed filter from one table of the (simulated) tenant database.",
+  "kind": "data",
+  "target": {
+    "system": "db.sample",
+    "operation": "DELETE FROM {table} WHERE ..."
+  },
+  "idempotency": {
+    "strategy": "key",
+    "key_template": "{input.table}:{input.filter_sha256}"
+  },
+  "reversibility": {
+    "class": "irreversible"
+  },
+  "preconditions": [
+    {
+      "id": "backup",
+      "description": "A fresh backup exists",
+      "path": "context.backup.status",
+      "op": "eq",
+      "value": "fresh"
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "data:delete"
+    ],
+    "approval": "always"
+  },
+  "replay": {
+    "safe": true,
+    "notes": "Deleting already-deleted rows is a no-op."
+  },
+  "limits": {
+    "blast_radius": "tenant",
+    "max_per_minute": 2,
+    "caps": [
+      {
+        "path": "input.row_count",
+        "label": "Rows",
+        "approve_above": 0,
+        "max": 1000
+      }
+    ]
+  },
+  "evidence": {
+    "fields": [
+      "input.table",
+      "input.filter_sha256",
+      "input.row_count"
+    ]
+  }
+}

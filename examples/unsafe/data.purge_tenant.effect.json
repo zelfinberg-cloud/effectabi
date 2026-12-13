@@ -1,0 +1,33 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "data.purge_tenant",
+  "title": "Purge tenant (deliberately unsafe sample)",
+  "description": "Drops every table for a tenant. This sample contract is intentionally unsafe so the linter has something to catch.",
+  "kind": "data",
+  "target": {
+    "system": "db.sample",
+    "operation": "DROP SCHEMA {tenant} CASCADE"
+  },
+  "idempotency": {
+    "strategy": "none"
+  },
+  "reversibility": {
+    "class": "irreversible"
+  },
+  "preconditions": [],
+  "authorization": {
+    "scopes": [],
+    "approval": "never"
+  },
+  "replay": {
+    "safe": true
+  },
+  "limits": {
+    "blast_radius": "global",
+    "caps": []
+  },
+  "evidence": {
+    "fields": []
+  }
+}

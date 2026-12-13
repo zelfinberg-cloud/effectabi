@@ -1,0 +1,65 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "crm.update_contact",
+  "title": "Update CRM contact",
+  "description": "Updates profile fields on one customer record in the (simulated) CRM.",
+  "kind": "data",
+  "target": {
+    "system": "crm.sample",
+    "operation": "PATCH /contacts/{id}"
+  },
+  "idempotency": {
+    "strategy": "natural"
+  },
+  "reversibility": {
+    "class": "reversible",
+    "window_seconds": 2592000
+  },
+  "preconditions": [
+    {
+      "id": "contact",
+      "description": "A contact id is provided",
+      "path": "input.contact_id",
+      "op": "exists"
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "crm:write"
+    ],
+    "approval": "never"
+  },
+  "replay": {
+    "safe": true,
+    "notes": "PATCH with the same fields converges to the same state."
+  },
+  "limits": {
+    "blast_radius": "single",
+    "caps": []
+  },
+  "evidence": {
+    "fields": [
+      "input.contact_id",
+      "input.fields"
+    ],
+    "redact": [
+      "input.fields"
+    ]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "contact_id",
+      "fields"
+    ],
+    "properties": {
+      "contact_id": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object"
+      }
+    }
+  }
+}

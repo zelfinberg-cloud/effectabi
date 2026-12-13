@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Action bundle is up to date
+        run: git diff --exit-code packages/action/dist
+      - name: CLI end-to-end demo (sample contracts, no network)
+        run: bash scripts/demo-cli.sh
+      - run: pnpm --filter @effectabi/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: artifacts/*.png
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint the sample contracts (must pass)
+        uses: ./packages/action
+        with:
+          paths: examples/harbor-pine/effects
+          strict: "true"
+      - name: Lint the deliberately unsafe sample (must report 3 errors)
+        id: unsafe
+        uses: ./packages/action
+        with:
+          paths: examples/unsafe
+          fail-on-errors: "false"
+      - run: test "${{ steps.unsafe.outputs.errors }}" = "3"

@@ -1,0 +1,62 @@
+{
+  "schema": "effectabi.plan.v1",
+  "id": "billing-goodwill-batch",
+  "title": "Billing agent: goodwill credits after an outage",
+  "agent": {
+    "id": "sample:billing-agent",
+    "scopes": [
+      "payments:refund",
+      "email:send"
+    ]
+  },
+  "context": {
+    "order": {
+      "id": "batch-outage-11",
+      "status": "delivered"
+    },
+    "backup": {
+      "status": "fresh"
+    }
+  },
+  "steps": [
+    {
+      "effect": "payments.refund_charge",
+      "input": {
+        "charge_id": "ch_sample_91bd",
+        "amount_cents": 12000,
+        "reason": "goodwill"
+      },
+      "note": "Above the auto-run threshold"
+    },
+    {
+      "effect": "payments.refund_charge",
+      "input": {
+        "charge_id": "ch_sample_22c0",
+        "amount_cents": 80000,
+        "reason": "goodwill"
+      },
+      "note": "Model hallucinated an extra zero"
+    },
+    {
+      "effect": "messaging.send_email",
+      "input": {
+        "message_id": "msg_sample_outage",
+        "template": "goodwill_credit",
+        "to": [
+          "list:affected-customers"
+        ],
+        "recipient_count": 40
+      },
+      "note": "Bulk apology"
+    },
+    {
+      "effect": "data.delete_rows",
+      "input": {
+        "table": "sessions",
+        "filter_sha256": "3f1c0de2",
+        "row_count": 220
+      },
+      "note": "Clean up stale sessions"
+    }
+  ]
+}

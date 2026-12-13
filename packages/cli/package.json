@@ -1,0 +1,48 @@
+{
+  "name": "effectabi",
+  "version": "0.1.0",
+  "description": "EffectABI CLI: lint side-effect contracts for AI agents, preview allow/approve/deny for an agent plan, verify signed evidence chains and export MCP tool annotations.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zelfinberg-cloud/effectabi.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/zelfinberg-cloud/effectabi#readme",
+  "bugs": {
+    "url": "https://github.com/zelfinberg-cloud/effectabi/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-safety",
+    "side-effects",
+    "mcp",
+    "linter",
+    "policy",
+    "idempotency",
+    "cli",
+    "evidence"
+  ],
+  "type": "module",
+  "bin": {
+    "effectabi": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/chmod.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effectabi/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

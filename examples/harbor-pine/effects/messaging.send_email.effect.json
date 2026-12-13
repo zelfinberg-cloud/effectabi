@@ -1,0 +1,91 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "messaging.send_email",
+  "title": "Send transactional email",
+  "description": "Sends a templated email to one or more recipients through the (simulated) email provider.",
+  "kind": "message",
+  "target": {
+    "system": "email.sample",
+    "operation": "POST /send"
+  },
+  "idempotency": {
+    "strategy": "key",
+    "key_template": "{input.message_id}",
+    "ttl_seconds": 604800
+  },
+  "reversibility": {
+    "class": "irreversible"
+  },
+  "preconditions": [
+    {
+      "id": "template",
+      "description": "An approved template is used",
+      "path": "input.template",
+      "op": "in",
+      "value": [
+        "order_update",
+        "refund_issued",
+        "goodwill_credit"
+      ]
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "email:send"
+    ],
+    "approval": "above_limit"
+  },
+  "replay": {
+    "safe": false
+  },
+  "limits": {
+    "blast_radius": "tenant",
+    "max_per_minute": 30,
+    "caps": [
+      {
+        "path": "input.recipient_count",
+        "label": "Recipients",
+        "approve_above": 5,
+        "max": 500
+      }
+    ]
+  },
+  "evidence": {
+    "fields": [
+      "input.template",
+      "input.recipient_count",
+      "input.to",
+      "result.message_id"
+    ],
+    "redact": [
+      "input.to"
+    ]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "message_id",
+      "template",
+      "to",
+      "recipient_count"
+    ],
+    "properties": {
+      "message_id": {
+        "type": "string"
+      },
+      "template": {
+        "type": "string"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "recipient_count": {
+        "type": "integer"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "effectabi.contract.v1",
+  "version": "1.0.0",
+  "id": "api.create_webhook",
+  "title": "Register a webhook",
+  "description": "Registers an outbound webhook endpoint with a (simulated) partner API.",
+  "kind": "api",
+  "target": {
+    "system": "partner.sample",
+    "operation": "POST /webhooks"
+  },
+  "idempotency": {
+    "strategy": "key",
+    "key_template": "{input.url}"
+  },
+  "reversibility": {
+    "class": "compensatable",
+    "compensation": "api.delete_webhook",
+    "window_seconds": 604800
+  },
+  "preconditions": [
+    {
+      "id": "https",
+      "description": "Endpoint is registered by URL",
+      "path": "input.url",
+      "op": "exists"
+    }
+  ],
+  "authorization": {
+    "scopes": [
+      "webhooks:write"
+    ],
+    "approval": "never"
+  },
+  "replay": {
+    "safe": false
+  },
+  "limits": {
+    "blast_radius": "single",
+    "max_per_minute": 5,
+    "caps": []
+  },
+  "evidence": {
+    "fields": [
+      "input.url",
+      "input.events",
+      "result.webhook_id"
+    ]
+  }
+}
